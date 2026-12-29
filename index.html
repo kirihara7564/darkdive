@@ -138,6 +138,20 @@ body.touch #dashPip{display:none}
 .bigBtn:hover{filter:brightness(1.07)} .bigBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #5c3d08}
 .subBtn{margin-top:12px;padding:10px 28px;font-size:15px;font-family:inherit;color:#dbe6ff;cursor:pointer;
  background:rgba(16,24,48,.85);border:2px solid #2b3a63;border-radius:8px}
+/* セーブデータ初期化（タイトル画面の目立たない位置に置き、誤操作を避ける） */
+#resetSaveBtn{margin-top:14px;padding:7px 18px;font-size:13px;font-family:inherit;color:#c99;
+ background:rgba(30,12,16,.55);border:1px solid rgba(150,70,80,.55);border-radius:8px;cursor:pointer}
+#resetSaveBtn:hover{color:#ffb3a7;border-color:rgba(220,110,110,.8)}
+#resetScreen{z-index:30;background:rgba(3,5,12,.78)}
+.resetPanel{max-width:min(480px,94vw);padding:26px 28px 22px}
+.resetPanel h2{margin:0 0 12px;font-size:26px;font-weight:normal;letter-spacing:.1em;color:#ffb3a7;
+ text-shadow:0 2px 0 #000}
+.resetPanel p{margin:0;color:#c6d4f2;font-size:14.5px;line-height:1.9}
+.resetPanel p b{color:#ffe9b0;font-weight:normal}
+.resetBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.resetBtns .subBtn{margin-top:18px}
+#resetConfirmBtn{color:#ffd9d2;background:rgba(70,18,16,.9);border-color:#a03a30}
+#resetConfirmBtn:hover{filter:brightness(1.15)}
 .howto{margin-top:20px;padding:12px 20px;font-size:14px;line-height:1.95;color:#c6d4f2;text-align:left;max-width:min(560px,94vw)}
 .howto b{color:#ffd98a;font-weight:normal}
 /* ---------- 難易度選択 ---------- */
@@ -255,8 +269,8 @@ body.landscape.compact .rotateToggleBtn{margin-top:8px;padding:7px 20px;font-siz
    横画面の文字サイズはvh基準ではなく固定値にする */
 body.landscape.compact #titleScreen{display:grid;overflow:hidden;
  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
- grid-template-rows:1fr auto auto auto auto auto auto 1fr;
- grid-template-areas:". howto" "title howto" "tag howto" "mode howto" "start howto" "best howto" "orient howto" ". howto";
+ grid-template-rows:1fr auto auto auto auto auto auto auto 1fr;
+ grid-template-areas:". howto" "title howto" "tag howto" "mode howto" "start howto" "best howto" "orient howto" "reset howto" ". howto";
  column-gap:18px;justify-items:center;align-items:start}
 body.landscape.compact #titleScreen>:first-child{margin-top:0}
 body.landscape.compact #titleScreen>:last-child{margin-bottom:0}
@@ -266,6 +280,7 @@ body.landscape.compact #titleScreen .modeRow{grid-area:mode;width:100%;max-width
 body.landscape.compact #startBtn{grid-area:start}
 body.landscape.compact #bestLine{grid-area:best}
 body.landscape.compact #titleRotateBtn{grid-area:orient;margin-top:6px}
+body.landscape.compact #resetSaveBtn{grid-area:reset;margin-top:6px;padding:5px 14px;font-size:12px}
 body.landscape.compact #titleScreen .howto{grid-area:howto;align-self:stretch;justify-self:stretch;
  margin:0;max-width:none;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
  font-size:12px;line-height:1.7;padding:10px 14px}
@@ -342,6 +357,7 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
   <div id="soundHint">♪ 画面をタップすると音が流れます</div>
   <div id="bestLine"></div>
   <button class="subBtn rotateToggleBtn" id="titleRotateBtn">横画面で遊ぶ</button>
+  <button id="resetSaveBtn">セーブデータ初期化</button>
   <div class="howto panel">
    <b>スマホ</b> 横向き画面がおすすめ（画面の向きはタイトル・一時停止・プレイ中のボタンでいつでも切り替え可能）<br>
    <b>移動</b> WASD / 矢印キー（スマホは左半分をドラッグ）<br>
@@ -353,7 +369,19 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
    ごくたまに<b>黄金の灯虫</b>が現れる。逃げ足が速いが、捕まえれば大きな報酬だ。<br>
    <b>ハード</b>は敵の強さ・数、灯りの狭さ、回復の乏しさが増す代わり、スコアが2倍になる。<br>
    <b>タイムアタック</b>常時開催。画面上部のタイマーは強化選択・一時停止中は止まる。
-   全5階層クリア時間で星評価（★3はノーマル8分／ハード12分以内、★2は15分／18分以内）。
+   全5階層クリア時間で星評価（★3はノーマル8分／ハード12分以内、★2は15分／18分以内）。<br>
+   ベスト記録はこの端末に保存され、閉じて開き直しても残る。消すときはタイトルの「セーブデータ初期化」から。
+  </div>
+ </div>
+
+ <div class="overlay hidden" id="resetScreen" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="panel resetPanel">
+   <h2 id="resetTitle">セーブデータ初期化</h2>
+   <p>ノーマル／ハードの<b>ベストスコア・到達階層・クリア状況・最速クリアタイム（星評価）</b>をすべて消して、記録のない最初の状態に戻します。<br>消したデータは元に戻せません。</p>
+   <div class="resetBtns">
+    <button class="subBtn" id="resetCancelBtn">やめる</button>
+    <button class="subBtn" id="resetConfirmBtn">初期化する</button>
+   </div>
   </div>
  </div>
 
@@ -643,9 +671,36 @@ var DIFFS={
 var runDiff="normal"; /* 選択中の難易度。ラン中は変わらない */
 function D(){return DIFFS[runDiff]}
 function isHard(){return runDiff==="hard"}
-/* ベスト記録は難易度ごとに分けて保持する（このセッション内） */
+/* ベスト記録は難易度ごとに分けて保持し、localStorageに保存する。
+   閉じて開き直しても残り、タイトルの「セーブデータ初期化」で消せる */
+var SAVE_KEY="darkdive-save-v1";
 var bests={normal:null,hard:null};
 var bestTimes={normal:null,hard:null}; /* 最速クリアタイム（タイムアタック） */
+function loadSave(){
+ try{
+  var raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return;
+  var p=JSON.parse(raw);
+  ["normal","hard"].forEach(function(k){
+   var b=p&&p.bests&&p.bests[k];
+   if(b&&isFinite(b.score))bests[k]={score:+b.score,
+    floor:Math.max(1,Math.min(5,b.floor|0||1)),cleared:!!b.cleared,
+    time:isFinite(b.time)?+b.time:0};
+   var bt=p&&p.bestTimes&&p.bestTimes[k];
+   if(isFinite(bt)&&bt>0)bestTimes[k]=+bt;
+  });
+ }catch(e){/* 保存が読めない環境では記録なしで始める */}
+}
+function persistSave(){
+ try{localStorage.setItem(SAVE_KEY,
+  JSON.stringify({bests:bests,bestTimes:bestTimes}))}catch(e){}
+}
+function resetSaveData(){
+ bests={normal:null,hard:null};
+ bestTimes={normal:null,hard:null};
+ try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+}
+loadSave();
 function fmtTimeTenths(s){var m=Math.floor(s/60),ss=Math.floor(s%60),t=Math.floor((s%1)*10);
  return m+":"+(ss<10?"0":"")+ss+"."+t}
 function starsFor(t){return t<=D().star3?3:t<=D().star2?2:1}
@@ -675,6 +730,7 @@ function recordBest(cleared){
  if(cleared&&(bestTimes[runDiff]===null||runTime<bestTimes[runDiff])){
   bestTimes[runDiff]=runTime;isBestTime=true;
  }
+ persistSave(); /* 結果が出た時点で端末へ保存する */
  return{score:sc,isNew:isNew,isBestTime:isBestTime,stars:cleared?starsFor(runTime):0};
 }
 var P=null;
@@ -3812,7 +3868,7 @@ function refreshTitle(){
    starStr(bt<=DIFFS[k].star3?3:bt<=DIFFS[k].star2?2:1));
   if(seg.length)parts.push(DIFFS[k].label+"　"+seg.join("　"));
  });
- $("bestLine").innerHTML=parts.length?parts.join("　／　")+"<br>ベスト記録は難易度ごとに分かれている":"";
+ $("bestLine").innerHTML=parts.length?parts.join("　／　")+"<br>ベスト記録は難易度ごとに分かれ、この端末に保存されている":"";
 }
 function selectMode(key){
  initAudio(); /* 選択中の難易度を押した場合も音が始まるようにする */
@@ -5186,6 +5242,28 @@ document.querySelectorAll(".rotateToggleBtn").forEach(function(b){
 updateOrientLabels();
 $("rotateDismissBtn").addEventListener("click",function(){
  document.body.classList.add("rotate-dismissed")});
+/* セーブデータ初期化：誤操作防止に確認ダイアログを挟む */
+$("resetSaveBtn").addEventListener("click",function(){
+ initAudio();SFX.uiOpen();
+ $("resetScreen").classList.remove("hidden");
+ $("resetCancelBtn").focus();
+});
+$("resetCancelBtn").addEventListener("click",function(){
+ SFX.uiBack();$("resetScreen").classList.add("hidden");
+});
+$("resetScreen").addEventListener("click",function(ev){
+ if(ev.target===$("resetScreen"))$("resetScreen").classList.add("hidden");
+});
+document.addEventListener("keydown",function(ev){
+ if(ev.key==="Escape"&&!$("resetScreen").classList.contains("hidden"))
+  $("resetScreen").classList.add("hidden");
+});
+$("resetConfirmBtn").addEventListener("click",function(){
+ resetSaveData();
+ $("resetScreen").classList.add("hidden");
+ SFX.uiBack();refreshTitle();
+ $("bestLine").textContent="セーブデータを初期化しました";
+});
 $("overTitleBtn").addEventListener("click",function(){SFX.uiBack();toTitle()});
 $("clearTitleBtn").addEventListener("click",function(){SFX.uiBack();toTitle()});
 $("quitBtn").addEventListener("click",function(){SFX.uiBack();toTitle()});
