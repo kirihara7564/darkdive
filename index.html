@@ -213,18 +213,6 @@ body.landscape.compact #bestLine{margin-top:7px;font-size:12px}
  .card .ic{font-size:30px}.card .nm{font-size:15px}.card .ds{font-size:11.5px}
  .howto{font-size:12.5px;line-height:1.8}
 }
-/* ---------- 横画面案内（スマホ縦画面） ---------- */
-#rotatePrompt{position:absolute;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;
- padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 62%,rgba(64,40,14,.94),rgba(3,5,12,.98) 68%)}
-body.touch.portrait:not(.rotate-dismissed) #rotatePrompt{display:flex}
-.phoneIcon{width:52px;height:88px;border:3px solid #ffd98a;border-radius:10px;position:relative;margin-bottom:26px;
- box-shadow:0 0 24px rgba(255,170,60,.35);animation:rotatePhone 2.2s ease-in-out infinite}
-.phoneIcon::after{content:"";position:absolute;left:50%;bottom:7px;width:16px;height:3px;border-radius:2px;
- background:#ffd98a;transform:translateX(-50%)}
-@keyframes rotatePhone{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
-@media (prefers-reduced-motion:reduce){.phoneIcon{animation:none;transform:rotate(-90deg)}}
-#rotatePrompt h2{margin:0;font-size:26px;font-weight:normal;color:#ffe9b0;letter-spacing:.08em;text-shadow:0 2px 0 #000}
-#rotatePrompt p{margin:12px 0 4px;color:#b9c8ee;font-size:15px;line-height:1.8;text-shadow:0 1px 3px #000}
 /* ---------- 横画面（高さの低い画面）レイアウト ---------- */
 /* 横画面（高さの低い画面）レイアウト。JSが付ける landscape/compact クラスで判定するので、
    CSS回転による横画面表示（body.rotated）でも同じレイアウトになる */body.landscape.compact #hud{top:calc(6px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));
@@ -255,12 +243,6 @@ body.rotated.landscape.compact #btnAct{
 body.rotated #toast{max-width:92%}
 body.rotated .howto{max-width:min(560px,94%)}
 body.rotated #choiceCards{max-width:96%}
-#orientBtn{display:none;width:auto;padding:0 10px;font-size:14px;white-space:nowrap}
-body.touch #orientBtn{display:block}
-/* 画面の向き切り替えボタン（タイトル・一時停止・結果画面など）。
-   最初に間違えて選んでも、どの画面からでも戻れるよう各画面に置く */
-body:not(.touch) .rotateToggleBtn{display:none}
-body.landscape.compact .rotateToggleBtn{margin-top:8px;padding:7px 20px;font-size:13.5px}
 /* ---------- 横画面のタイトル画面（2カラム） ----------
    横画面の高さは360〜430pxほどしかなく、タイトル〜説明文を縦に積むと
    上下にはみ出して画面外へ消えてしまう。左に操作、右に説明文を置き、
@@ -269,8 +251,8 @@ body.landscape.compact .rotateToggleBtn{margin-top:8px;padding:7px 20px;font-siz
    横画面の文字サイズはvh基準ではなく固定値にする */
 body.landscape.compact #titleScreen{display:grid;overflow:hidden;
  grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
- grid-template-rows:1fr auto auto auto auto auto auto auto 1fr;
- grid-template-areas:". howto" "title howto" "tag howto" "mode howto" "start howto" "best howto" "orient howto" "reset howto" ". howto";
+ grid-template-rows:1fr auto auto auto auto auto auto 1fr;
+ grid-template-areas:". howto" "title howto" "tag howto" "mode howto" "start howto" "best howto" "reset howto" ". howto";
  column-gap:18px;justify-items:center;align-items:start}
 body.landscape.compact #titleScreen>:first-child{margin-top:0}
 body.landscape.compact #titleScreen>:last-child{margin-bottom:0}
@@ -279,7 +261,6 @@ body.landscape.compact #titleScreen .tagline{grid-area:tag;font-size:13px}
 body.landscape.compact #titleScreen .modeRow{grid-area:mode;width:100%;max-width:480px}
 body.landscape.compact #startBtn{grid-area:start}
 body.landscape.compact #bestLine{grid-area:best}
-body.landscape.compact #titleRotateBtn{grid-area:orient;margin-top:6px}
 body.landscape.compact #resetSaveBtn{grid-area:reset;margin-top:6px;padding:5px 14px;font-size:12px}
 body.landscape.compact #titleScreen .howto{grid-area:howto;align-self:stretch;justify-self:stretch;
  margin:0;max-width:none;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
@@ -316,7 +297,6 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
  <div id="miniWrap" class="panel hidden"><canvas id="minimap" width="140" height="99"></canvas></div>
  <div id="comboTag" aria-hidden="true"><div class="n"><span id="comboN">0</span><small>連続撃破</small></div><div class="bar"><i id="comboBar"></i></div></div>
  <div id="topBtns" class="hidden">
-  <button class="iconBtn" id="orientBtn" aria-label="横画面に切り替える">⟳ 横画面</button>
   <button class="iconBtn" id="muteBtn" aria-label="音のオンオフ">♪</button>
   <button class="iconBtn" id="pauseBtn" aria-label="一時停止">❚❚</button>
  </div>
@@ -356,10 +336,9 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
   <button class="bigBtn" id="startBtn">潜る</button>
   <div id="soundHint">♪ 画面をタップすると音が流れます</div>
   <div id="bestLine"></div>
-  <button class="subBtn rotateToggleBtn" id="titleRotateBtn">横画面で遊ぶ</button>
   <button id="resetSaveBtn">セーブデータ初期化</button>
   <div class="howto panel">
-   <b>スマホ</b> 横向き画面がおすすめ（画面の向きはタイトル・一時停止・プレイ中のボタンでいつでも切り替え可能）<br>
+   <b>スマホ</b> 横向き画面専用（縦に持っても横画面表示になります）<br>
    <b>移動</b> WASD / 矢印キー（スマホは左半分をドラッグ）<br>
    <b>攻撃</b> J キー　<b>回避ダッシュ</b> K / Shift（無敵）<br>
    <b>調べる</b> E キー　<b>回復薬</b> 1　<b>爆弾</b> 2　<b>深淵の血</b> 3　<b>一時停止</b> P<br>
@@ -395,7 +374,6 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
   <h2 class="endTitle" style="color:#dbe6ff">一時停止</h2>
   <p class="tagline" id="pauseMode"></p>
   <button class="bigBtn" id="resumeBtn">再開する</button>
-  <button class="subBtn rotateToggleBtn" id="pauseRotateBtn">横画面で遊ぶ</button>
   <button class="subBtn" id="quitBtn">タイトルへ戻る</button>
  </div>
 
@@ -404,7 +382,6 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
   <div class="stats panel" id="overStats"></div>
   <button class="bigBtn" id="retryBtn">もう一度潜る</button>
   <button class="subBtn" id="overTitleBtn">タイトルへ</button>
-  <button class="subBtn rotateToggleBtn">横画面で遊ぶ</button>
  </div>
 
  <div class="overlay hidden" id="clearScreen">
@@ -414,16 +391,8 @@ body.rotated.landscape.compact .overlay{padding-left:calc(76px + env(safe-area-i
   <div class="stats panel" id="clearStats"></div>
   <button class="bigBtn" id="againBtn">もう一度潜る</button>
   <button class="subBtn" id="clearTitleBtn">タイトルへ</button>
-  <button class="subBtn rotateToggleBtn">横画面で遊ぶ</button>
  </div>
 
- <div id="rotatePrompt" role="dialog" aria-label="横向き画面の案内">
-  <div class="phoneIcon" aria-hidden="true"></div>
-  <h2>スマホを横向きに</h2>
-  <p>「ダークダイブ」は横画面で遊ぶのがおすすめです。<br>ボタンを押すと横画面表示になります。スマホを横に倒してお楽しみください。</p>
-  <button class="bigBtn" id="rotateBtn">横画面で遊ぶ</button>
-  <button class="subBtn" id="rotateDismissBtn">このまま縦画面で遊ぶ</button>
- </div>
 </div>
 <script>
 "use strict";
@@ -466,25 +435,15 @@ function updateOrientation(){
  document.body.classList.toggle("landscape",!portrait);
  document.body.classList.toggle("compact",!portrait&&H<=560);
  if(isTouchDevice())document.body.classList.add("touch");
- if(!portrait){
-  /* 横向きに戻ったら、次に縦になったときまた案内を出す */
-  document.body.classList.remove("rotate-dismissed");
- }else if(isTouchDevice()&&!document.body.classList.contains("rotate-dismissed")&&
-   typeof state!=="undefined"&&state==="playing"){
-  /* 案内が出ている間は敵に襲われないよう一時停止する */
-  state="pause";
-  var ps=document.getElementById("pauseScreen");
-  if(ps)ps.classList.remove("hidden");
- }
 }
-/* 横画面表示はCSS回転（body.rotated）で行う。全画面化＋向き固定は
-   アプリ内表示では効かず画面が真っ黒になるため、一切使わない。
+/* 横画面専用。実画面が縦のタッチ端末ではCSS回転（body.rotated）で
+   常に横画面として描画し、縦画面では遊べない。アプリ版はmanifestでも横固定。
    回転中は仮想画面の幅・高さが実画面と入れ替わる。 */
 function isRotated(){return document.body.classList.contains("rotated")}
 function resize(){
  var iw=window.innerWidth,ih=window.innerHeight;
  if(!iw||!ih)return; /* 遷移中の一時的な0サイズで描画を壊さない */
- if(isRotated()&&iw>ih)document.body.classList.remove("rotated"); /* 実画面が横になったら回転不要 */
+ document.body.classList.toggle("rotated",isTouchDevice()&&ih>iw); /* 縦持ちでも横画面表示に固定 */
  /* スマホは解像度を抑えて描画画素数を減らす（ドット絵調なので見た目はほぼ変わらない）。
     DPR2のままだと全面塗りが何重にも重なってカクつきの原因になる */
  var dprCap=isTouchDevice()?(perfTier>=3?1:perfTier>=2?1.25:1.5)
@@ -495,29 +454,10 @@ function resize(){
  dark.width=Math.max(1,Math.round(W*DPR*DARK_SCALE));
  dark.height=Math.max(1,Math.round(H*DPR*DARK_SCALE));
  updateOrientation();
- updateOrientLabels();
 }
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',function(){setTimeout(resize,60)});
 resize();
-function setRotated(on){
- document.body.classList.toggle("rotated",on);
- if(on)document.body.classList.remove("rotate-dismissed");
- /* 明示的に縦画面へ戻したときは最初の案内を再表示しない。
-    これが無いと、戻すたびに案内画面が出て「戻れない」状態になる */
- else document.body.classList.add("rotate-dismissed");
- resize();
-}
-/* 切り替えボタンの表示を現在の向きに合わせる（押すとどうなるか分かる文言にする） */
-function updateOrientLabels(){
- var label=isRotated()?"縦画面に戻す":"横画面で遊ぶ";
- var btns=document.querySelectorAll(".rotateToggleBtn");
- for(var i=0;i<btns.length;i++)btns[i].textContent=label;
- var ob=document.getElementById("orientBtn");
- if(ob){ob.textContent=isRotated()?"⟳ 縦画面":"⟳ 横画面";
-  ob.setAttribute("aria-label",label)}
-}
-function toggleRotated(){initAudio();SFX.uiTick();setRotated(!isRotated())}
 /* 実画面のタッチ座標を仮想画面（回転後の見た目）の座標へ変換する */
 function toVirtual(ev){
  if(isRotated())return{x:ev.clientY,y:window.innerWidth-ev.clientX};
@@ -5234,14 +5174,6 @@ $("modeNormal").addEventListener("click",function(){selectMode("normal")});
 $("modeHard").addEventListener("click",function(){selectMode("hard")});
 $("retryBtn").addEventListener("click",startRun);
 $("againBtn").addEventListener("click",startRun);
-$("rotateBtn").addEventListener("click",function(){setRotated(true)});
-$("orientBtn").addEventListener("click",toggleRotated);
-/* タイトル・一時停止・結果画面の切り替えボタン（強化選択画面には置かない） */
-document.querySelectorAll(".rotateToggleBtn").forEach(function(b){
- b.addEventListener("click",toggleRotated)});
-updateOrientLabels();
-$("rotateDismissBtn").addEventListener("click",function(){
- document.body.classList.add("rotate-dismissed")});
 /* セーブデータ初期化：誤操作防止に確認ダイアログを挟む */
 $("resetSaveBtn").addEventListener("click",function(){
  initAudio();SFX.uiOpen();
