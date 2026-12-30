@@ -119,6 +119,11 @@ body.touch #items{bottom:calc(188px + max(env(safe-area-inset-bottom,0px),var(--
 #btnDash{width:66px;height:66px;font-size:14px}
 #btnAct{position:absolute;right:22px;bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;
  display:none;padding:12px 20px;font-size:16px;color:#ffe9b0;background:rgba(40,30,10,.8);border:2px solid #c9973f;border-radius:8px;font-family:inherit;cursor:pointer}
+/* PC（キーボード）では同じ要素を画面下中央の軽い操作案内として出す。
+   宝箱・泉・階段に近づいたときだけ「E　宝箱を開ける」のように表示される */
+body:not(.touch) #btnAct,body.landscape.compact:not(.touch) #btnAct{left:50%;right:auto;transform:translateX(-50%);
+ bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ padding:8px 18px;font-size:15px;background:rgba(20,16,8,.72);border-width:1px;border-radius:999px;white-space:nowrap}
 body.touch.playing .touchBtns{display:flex}
 body.touch #items{left:auto;right:14px;bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));flex-direction:column}
 body.touch #dashPip{display:none}
@@ -3558,9 +3563,10 @@ function update(dt){
    toast("大ボスの間だ。中ボスを全員倒すまで主は現れない（残り"+midbossRemaining()+"体）");
   }
  }
- /* 調べるボタン表示（変わったときだけDOMを触る） */
+ /* 調べる案内表示（変わったときだけDOMを触る）。
+    スマホはタップできるボタン、PCは「E　宝箱を開ける」のキー案内にする */
  var it=nearInteract();
- var actLabel=(it&&document.body.classList.contains("touch"))?it.label:"";
+ var actLabel=it?(document.body.classList.contains("touch")?it.label:"E　"+it.label):"";
  if(actLabel!==lastActLabel){
   lastActLabel=actLabel;
   var btn=$("btnAct");
